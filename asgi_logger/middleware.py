@@ -78,11 +78,14 @@ class AccessLogAtoms(dict):
 
         protocol = f"HTTP/{scope['http_version']}"
 
-        status = info["response"]["status"]
-        try:
-            status_phrase = http.HTTPStatus(status).phrase
-        except ValueError:
+        status = info["response"].get("status", "-")
+        if status == "-":
             status_phrase = "-"
+        else:
+            try:
+                status_phrase = http.HTTPStatus(status).phrase
+            except ValueError:
+                status_phrase = "-"
 
         path = scope["root_path"] + scope["path"]
         full_path = get_path_with_query_string(scope)
